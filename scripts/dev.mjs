@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // Runs the same package script in several workspace apps together, with prefixed logs.
-// Usage: pnpm dev    (or: node scripts/dev.mjs)        → "dev" in api + web, watch mode
+// Usage: pnpm dev    (or: node scripts/dev.mjs)        → "dev" in shared + api + web, watch mode
 //        pnpm start  (or: node scripts/dev.mjs start)  → "start" in api with NODE_ENV=production;
 //                                                         the API also serves the web build
 
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { createInterface } from "node:readline";
 
 const isWindows = process.platform === "win32";
@@ -12,6 +12,7 @@ const script = process.argv[2] ?? "dev";
 
 // `scripts`: the scripts each app takes part in.
 const allApps = [
+  { name: "shared", filter: "@repo/shared", color: "\x1b[33m", scripts: ["dev"] }, // yellow
   { name: "api", filter: "api", color: "\x1b[35m", scripts: ["dev", "start"] }, // magenta
   { name: "web", filter: "web", color: "\x1b[36m", scripts: ["dev"] }, // cyan
 ];
@@ -105,4 +106,13 @@ process.on("SIGINT", () => shutdown(0));
 process.on("SIGTERM", () => shutdown(0));
 
 // Entry point of the application
+if (script === "dev") {
+  // The API loads @repo/shared's compiled output: build it once so it exists
+  // before the API starts; its "dev" script then rebuilds it on change.
+  const build = spawnSync("pnpm", ["--filter", "@repo/shared", "build"], {
+    stdio: "inherit",
+    shell: isWindows,
+  });
+  if (build.status !== 0) process.exit(build.status ?? 1);
+}
 for (const app of apps) start(app);

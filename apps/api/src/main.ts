@@ -5,9 +5,9 @@ import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { NextFunction, Request, Response } from 'express';
+import { API_PREFIX } from '@repo/shared';
 import { AppModule } from './app.module';
 
-const API_PREFIX = 'api';
 const logger = new Logger('Bootstrap');
 
 async function bootstrap() {

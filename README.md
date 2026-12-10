@@ -7,7 +7,7 @@ apps/
   api/   NestJS backend   → http://localhost:3000/api
   web/   React + Vite     → http://localhost:5173
 packages/
-  shared/  @repo/shared: TypeScript types shared by api and web
+  shared/  @repo/shared: types, constants and helpers shared by api and web
 scripts/
   dev.mjs   runs a script in the apps together with prefixed logs (pnpm dev / pnpm start)
 ```
@@ -24,24 +24,31 @@ Open http://localhost:5173. The page calls `/api/health`, which Vite proxies to 
 
 `Ctrl+C` stops both apps. If either app crashes, the other one is stopped too.
 
-## Shared types
+## Shared code
 
-Types used by both apps, such as API request and response bodies, live in `packages/shared/src`. Both apps depend on it as `"@repo/shared": "workspace:*"`:
+Code used by both apps (API request and response types, constants, helpers) lives in `packages/shared/src`. Both apps depend on it as `"@repo/shared": "workspace:*"`:
 
 ```ts
-import type { HealthResponse } from "@repo/shared";
+import { API_PREFIX, type HealthResponse } from "@repo/shared";
 ```
 
-To add a type, create or edit a file in `packages/shared/src` and re-export it from `src/index.ts` (`export type * from "./my-file.js";`). There's no build step: each app type-checks the source directly. The package only holds types (no runtime values), so `import type` is required.
+To add something, create or edit a file in `packages/shared/src` and re-export it from `src/index.ts`: `export * from "./my-file.js";` for values, `export type * from "./my-file.js";` for type-only files. Relative imports need the `.js` extension.
+
+It runs in both the browser and Node, so it can't use DOM or Node APIs (its `tsconfig.json` includes neither).
+
+How it's resolved:
+
+- Type-checking (both apps) and the web app (Vite, dev and build) use the TypeScript source directly, through the package's `@repo/source` export condition (`customConditions` in the apps' tsconfigs, `resolve.conditions` in `vite.config.ts`).
+- The API at runtime loads the compiled `packages/shared/dist` (ES modules, loaded by the CommonJS API through `require`). `pnpm build` builds it before the apps; `pnpm dev` builds it once and then rebuilds it on change, which restarts the API.
 
 ## Scripts (root)
 
 | Command          | Description                          |
 | ---------------- | ------------------------------------ |
-| `pnpm dev`       | Start API + web in watch mode        |
-| `pnpm build`     | Build both apps (`apps/*/dist`)      |
+| `pnpm dev`       | Start shared + API + web in watch mode |
+| `pnpm build`     | Build shared, then both apps (`*/*/dist`) |
 | `pnpm start`     | Run the build in production mode: the API serves the web app and `/api` on http://localhost:3000 |
-| `pnpm typecheck` | Type-check both apps                 |
+| `pnpm typecheck` | Type-check shared and both apps      |
 
 Run a script in one app only: `pnpm --filter api <script>` / `pnpm --filter web <script>`.
 Add a dependency: `pnpm --filter api add <pkg>`.
@@ -50,7 +57,7 @@ Add a dependency: `pnpm --filter api add <pkg>`.
 
 ## Production
 
-`pnpm build`, then `pnpm start` (or `NODE_ENV=production node apps/api/dist/main.js`). With `NODE_ENV=production` the API also serves `apps/web/dist`: the web app and the API share one origin, so the relative `/api` URLs work without CORS. Page routes the API doesn't know return `index.html`, for client-side routing. The API finds the web build at `../../web/dist` relative to its own `dist`, so deploy both `dist` folders keeping the `apps/` layout.
+`pnpm build`, then `pnpm start` (or `NODE_ENV=production node apps/api/dist/main.js`). With `NODE_ENV=production` the API also serves `apps/web/dist`: the web app and the API share one origin, so the relative `/api` URLs work without CORS. Page routes the API doesn't know return `index.html`, for client-side routing. The API finds the web build at `../../web/dist` relative to its own `dist`, so deploy both `dist` folders keeping the `apps/` layout, along with `packages/shared/dist` and the installed `node_modules`.
 
 ## Environment variables
 

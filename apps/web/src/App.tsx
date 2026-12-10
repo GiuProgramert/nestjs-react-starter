@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import type { HealthResponse } from "@repo/shared";
+import { API_PREFIX, type HealthResponse } from "@repo/shared";
 
 export default function App() {
   const [data, setData] = useState<HealthResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch("/api/health")
+    fetch(`/${API_PREFIX}/health`)
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json() as Promise<HealthResponse>;
@@ -21,7 +21,7 @@ export default function App() {
     <main>
       <h1>React + NestJS</h1>
       <p>
-        Backend response from <code>/api/health</code>:
+        Backend response from <code>/{API_PREFIX}/health</code>:
       </p>
       {error && <p className="error">Error: {error}</p>}
       {!error && !data && <p>Loading…</p>}
