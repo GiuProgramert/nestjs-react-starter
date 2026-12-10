@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "pnpm -r build",
+    "start": "node scripts/dev.mjs start",
     "typecheck": "pnpm -r typecheck"
   }
 }

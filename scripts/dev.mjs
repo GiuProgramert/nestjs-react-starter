@@ -1,11 +1,13 @@
 #!/usr/bin/env node
-// Starts the NestJS API and the React (Vite) web app together in dev mode.
-// Usage: pnpm dev   (or: node scripts/dev.mjs)
+// Runs the same package script in the NestJS API and the React (Vite) web app together.
+// Usage: pnpm dev    (or: node scripts/dev.mjs)        → "dev" script, watch mode
+//        pnpm start  (or: node scripts/dev.mjs start)  → "start" script, built output
 
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 
 const isWindows = process.platform === "win32";
+const script = process.argv[2] ?? "dev";
 
 const apps = [
   { name: "api", filter: "api", color: "\x1b[35m" }, // magenta
@@ -25,7 +27,7 @@ function prefixStream(stream, app, target) {
 }
 
 function start(app) {
-  const child = spawn("pnpm", ["--filter", app.filter, "dev"], {
+  const child = spawn("pnpm", ["--filter", app.filter, script], {
     stdio: ["inherit", "pipe", "pipe"],
     env: { ...process.env, FORCE_COLOR: "1" },
     shell: isWindows,

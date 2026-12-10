@@ -9,7 +9,7 @@ apps/
 packages/
   shared/  @repo/shared: TypeScript types shared by api and web
 scripts/
-  dev.mjs   starts both apps in dev mode with prefixed logs
+  dev.mjs   runs a script (dev or start) in both apps with prefixed logs
 ```
 
 ## Getting started
@@ -39,6 +39,7 @@ To add a type, create or edit a file in `packages/shared/src` and re-export it f
 | ---------------- | ------------------------------------ |
 | `pnpm dev`       | Start API + web in watch mode        |
 | `pnpm build`     | Build both apps (`apps/*/dist`)      |
+| `pnpm start`     | Run the built apps: API on :3000, web on http://localhost:4173 (`vite preview`, proxies `/api`) |
 | `pnpm typecheck` | Type-check both apps                 |
 
 Run a script in one app only: `pnpm --filter api <script>` / `pnpm --filter web <script>`.
@@ -50,4 +51,4 @@ Add a dependency: `pnpm --filter api add <pkg>`.
 | ------------ | --- | ----------------------- |
 | `PORT`       | api | `3000`                  |
 | `WEB_ORIGIN` | api | `http://localhost:5173` (CORS) |
-| `API_URL`    | web | `http://localhost:3000` (Vite dev proxy target) |
+| `API_URL`    | web | `http://localhost:3000` (Vite proxy target, dev and preview) |
