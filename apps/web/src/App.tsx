@@ -1,10 +1,5 @@
 import { useEffect, useState } from "react";
-
-interface HealthResponse {
-  status: "ok";
-  message: string;
-  timestamp: string;
-}
+import type { HealthResponse } from "@repo/shared";
 
 export default function App() {
   const [data, setData] = useState<HealthResponse | null>(null);

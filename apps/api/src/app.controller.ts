@@ -1,5 +1,6 @@
 import { Controller, Get } from "@nestjs/common";
-import { AppService, type HealthResponse } from "./app.service";
+import type { HealthResponse } from "@repo/shared";
+import { AppService } from "./app.service";
 
 @Controller()
 export class AppController {

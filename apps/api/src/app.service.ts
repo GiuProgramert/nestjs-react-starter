@@ -1,10 +1,5 @@
 import { Injectable } from '@nestjs/common';
-
-export interface HealthResponse {
-  status: 'ok';
-  message: string;
-  timestamp: string;
-}
+import type { HealthResponse } from '@repo/shared';
 
 @Injectable()
 export class AppService {

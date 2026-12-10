@@ -16,6 +16,7 @@
     "rxjs": "^7.8.2"
   },
   "devDependencies": {
+    "@repo/shared": "workspace:*",
     "@nestjs/cli": "^12.0.15",
     "@nestjs/schematics": "^12.0.17",
     "@types/express": "^5.0.6",
