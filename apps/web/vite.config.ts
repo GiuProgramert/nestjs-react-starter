@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { defaultClientConditions, defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
+import { tanstackRouter } from '@tanstack/router-plugin/vite';
 
 // The .env file lives at the repo root, shared with the API.
 const envDir = fileURLToPath(new URL('../..', import.meta.url));
@@ -17,7 +18,9 @@ export default defineConfig(({ mode }) => {
   };
 
   return {
-    plugins: [react()],
+    // File-based routing: generates src/routeTree.gen.ts from src/routes.
+    // Must come before the React plugin.
+    plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react()],
     envDir,
     // Use workspace packages' TypeScript source (their "@repo/source" export).
     resolve: { conditions: ['@repo/source', ...defaultClientConditions] },

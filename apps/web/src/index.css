@@ -25,3 +25,12 @@ pre {
 .error {
   color: #d33;
 }
+
+nav {
+  display: flex;
+  gap: 1rem;
+}
+
+nav a.active {
+  font-weight: bold;
+}

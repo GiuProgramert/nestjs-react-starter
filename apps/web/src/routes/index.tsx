@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
 import { API_PREFIX, type HealthResponse } from "@repo/shared";
 
-export default function App() {
+export const Route = createFileRoute("/")({
+  component: Home,
+});
+
+function Home() {
   const [data, setData] = useState<HealthResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -18,7 +23,7 @@ export default function App() {
   }, []);
 
   return (
-    <main>
+    <>
       <h1>React + NestJS</h1>
       <p>
         Backend response from <code>/{API_PREFIX}/health</code>:
@@ -26,6 +31,6 @@ export default function App() {
       {error && <p className="error">Error: {error}</p>}
       {!error && !data && <p>Loading…</p>}
       {data && <pre>{JSON.stringify(data, null, 2)}</pre>}
-    </main>
+    </>
   );
 }

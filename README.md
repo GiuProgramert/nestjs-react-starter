@@ -41,6 +41,26 @@ How it's resolved:
 - Type-checking (both apps) and the web app (Vite, dev and build) use the TypeScript source directly, through the package's `@repo/source` export condition (`customConditions` in the apps' tsconfigs, `resolve.conditions` in `vite.config.ts`).
 - The API at runtime loads the compiled `packages/shared/dist` (ES modules, loaded by the CommonJS API through `require`). `pnpm build` builds it before the apps; `pnpm dev` builds it once and then rebuilds it on change, which restarts the API.
 
+## Routing (web)
+
+The web app uses [TanStack Router](https://tanstack.com/router) with file-based routing: each file in `apps/web/src/routes` is a route. The Vite plugin (`vite.config.ts`) watches that folder and regenerates `apps/web/src/routeTree.gen.ts`, which `main.tsx` passes to the router.
+
+| File in `src/routes`      | URL                                         |
+| ------------------------- | ------------------------------------------- |
+| `__root.tsx`              | layout around every page (`<Outlet />`), plus the 404 page |
+| `index.tsx`               | `/`                                         |
+| `about.tsx`               | `/about`                                    |
+| `users/index.tsx`         | `/users`                                    |
+| `users/$userId.tsx`       | `/users/:userId` (`Route.useParams()`)      |
+| `users/route.tsx`         | layout for every `/users/*` route           |
+| `_auth.tsx`, `_auth/*.tsx`| layout without a URL segment (`_` prefix)   |
+| `(group)/…`               | folder that groups files without changing the URL |
+| `-components/…`           | ignored: files that aren't routes (`-` prefix) |
+
+Each route file exports `Route` from `createFileRoute('<path>')`; the plugin fills in the path when you create an empty file while `pnpm dev` runs. Links and params are type-checked: `<Link to="/abot">` fails `pnpm typecheck`. Route components are split into their own chunks and loaded when visited.
+
+`routeTree.gen.ts` is committed, because `pnpm typecheck` and `pnpm lint` need it and don't run Vite. Don't edit it: `pnpm dev` and `pnpm build` regenerate it (the web `build` runs `vite build` before `tsc` for that reason), so commit it along with route changes.
+
 ## Scripts (root)
 
 | Command          | Description                          |
