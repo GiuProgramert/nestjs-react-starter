@@ -10,6 +10,15 @@
     "dev": "node scripts/dev.mjs",
     "build": "pnpm -r build",
     "start": "node scripts/dev.mjs start",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
+    "typescript-eslint": "^8.75.0"
   }
 }

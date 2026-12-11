@@ -49,6 +49,9 @@ How it's resolved:
 | `pnpm build`     | Build shared, then both apps (`*/*/dist`) |
 | `pnpm start`     | Run the build in production mode: the API serves the web app and `/api` on http://localhost:3000 |
 | `pnpm typecheck` | Type-check shared and both apps      |
+| `pnpm lint`      | Lint the whole repo with ESLint (`eslint.config.js`) |
+
+Linting is configured once at the root, in `eslint.config.js`: typescript-eslint's type-aware recommended rules for all TypeScript (each file checked with the tsconfig that includes it), plus React Hooks and React Refresh rules in `apps/web/src`. Lint one folder with `pnpm lint apps/api`.
 
 Run a script in one app only: `pnpm --filter api <script>` / `pnpm --filter web <script>`.
 Add a dependency: `pnpm --filter api add <pkg>`.
