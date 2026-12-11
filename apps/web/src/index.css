@@ -1,36 +1,8 @@
-:root {
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color-scheme: light dark;
-}
+@import "tailwindcss";
 
-body {
-  margin: 0;
-  display: grid;
-  place-items: center;
-  min-height: 100vh;
-}
-
-main {
-  max-width: 40rem;
-  padding: 2rem;
-}
-
-pre {
-  padding: 1rem;
-  border-radius: 8px;
-  background: rgba(127, 127, 127, 0.15);
-  overflow-x: auto;
-}
-
-.error {
-  color: #d33;
-}
-
-nav {
-  display: flex;
-  gap: 1rem;
-}
-
-nav a.active {
-  font-weight: bold;
+@layer base {
+  /* Light or dark system colors, following the OS setting. */
+  :root {
+    color-scheme: light dark;
+  }
 }

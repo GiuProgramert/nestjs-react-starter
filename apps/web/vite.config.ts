@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { defaultClientConditions, defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
+import tailwindcss from '@tailwindcss/vite';
 
 // The .env file lives at the repo root, shared with the API.
 const envDir = fileURLToPath(new URL('../..', import.meta.url));
@@ -18,9 +19,14 @@ export default defineConfig(({ mode }) => {
   };
 
   return {
-    // File-based routing: generates src/routeTree.gen.ts from src/routes.
-    // Must come before the React plugin.
-    plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react()],
+    plugins: [
+      // File-based routing: generates src/routeTree.gen.ts from src/routes.
+      // Must come before the React plugin.
+      tanstackRouter({ target: 'react', autoCodeSplitting: true }),
+      react(),
+      // Tailwind CSS v4: scans the source for classes; set up in src/index.css.
+      tailwindcss(),
+    ],
     envDir,
     // Use workspace packages' TypeScript source (their "@repo/source" export).
     resolve: { conditions: ['@repo/source', ...defaultClientConditions] },

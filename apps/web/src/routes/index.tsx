@@ -24,13 +24,17 @@ function Home() {
 
   return (
     <>
-      <h1>React + NestJS</h1>
+      <h1 className="text-3xl font-bold">React + NestJS</h1>
       <p>
         Backend response from <code>/{API_PREFIX}/health</code>:
       </p>
-      {error && <p className="error">Error: {error}</p>}
+      {error && <p className="text-red-600">Error: {error}</p>}
       {!error && !data && <p>Loading…</p>}
-      {data && <pre>{JSON.stringify(data, null, 2)}</pre>}
+      {data && (
+        <pre className="overflow-x-auto rounded-lg bg-gray-500/15 p-4">
+          {JSON.stringify(data, null, 2)}
+        </pre>
+      )}
     </>
   );
 }

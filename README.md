@@ -61,6 +61,12 @@ Each route file exports `Route` from `createFileRoute('<path>')`; the plugin fil
 
 `routeTree.gen.ts` is committed, because `pnpm typecheck` and `pnpm lint` need it and don't run Vite. Don't edit it: `pnpm dev` and `pnpm build` regenerate it (the web `build` runs `vite build` before `tsc` for that reason), so commit it along with route changes.
 
+## Styles (web)
+
+The web app uses [Tailwind CSS](https://tailwindcss.com) v4 through its Vite plugin (`vite.config.ts`); there is no `tailwind.config.js`. `apps/web/src/index.css` imports it (`@import "tailwindcss";`); add theme values there with `@theme` and global styles in `@layer base`. Style components with utility classes in `className`. Tailwind finds the classes by scanning the source, so write class names out in full (`text-red-600`, not `` `text-${color}-600` ``).
+
+Its base styles (Preflight) reset browser defaults: headings, lists and links have no size, bullets or color until you add classes. `dark:` classes follow the OS setting.
+
 ## Scripts (root)
 
 | Command          | Description                          |

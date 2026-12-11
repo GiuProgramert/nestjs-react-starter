@@ -7,7 +7,7 @@ export const Route = createFileRoute('/about')({
 function About() {
   return (
     <>
-      <h1>About</h1>
+      <h1 className="text-3xl font-bold">About</h1>
       <p>
         Each file in <code>src/routes</code> is a page: this one is{' '}
         <code>src/routes/about.tsx</code>.
