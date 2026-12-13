@@ -33,15 +33,21 @@ git push -u origin main
 
 ### With an AI agent
 
-Copy this prompt into your coding agent (Claude Code, Cursor, etc.), replacing `my-app` with your project's name:
+Create an empty folder with your project's name and open your coding agent (Claude Code, Cursor, etc.) inside it:
+
+```bash
+mkdir my-app && cd my-app   # use your project's name
+```
+
+Then paste this prompt as it is. The agent sets the project up in that folder and names it after the folder:
 
 ```text
-Create a new project called "my-app" from the template https://github.com/GiuProgramert/nestjs-react-starter.git. It must be an independent git repo, not a clone linked to the template:
+Set up a new project in the current directory from the template https://github.com/GiuProgramert/nestjs-react-starter.git. Put the files directly in the current directory, not in a subfolder. The project's name is the name of the current directory. It must be an independent git repo, not a clone linked to the template:
 
 1. Check that git, Node.js (^20.19.0 or >=22.12.0) and pnpm are installed. If any is missing, tell me before installing anything.
-2. If a "my-app" folder already exists in the current directory, stop and tell me. Otherwise run `git clone --depth 1 <template URL> my-app` and enter the folder.
-3. Delete the .git folder inside my-app (only that one) and run `git init -b main`, so the project doesn't keep the template's history or remote.
-4. Read README.md and CLAUDE.md. Set "name" in the root package.json to "my-app", change the README title to the project's name, and remove the README section "Create a project from this template".
+2. Check that the current directory is empty, including hidden files. If it isn't, stop, tell me what it contains and ask me how to continue. Otherwise run `git clone --depth 1 https://github.com/GiuProgramert/nestjs-react-starter.git .` (the final dot clones into the current directory).
+3. Delete the .git folder that the clone created in the current directory (only that one) and run `git init -b main`, so the project doesn't keep the template's history or remote.
+4. Read README.md and CLAUDE.md. Set "name" in the root package.json to the project's name (lowercase, with hyphens instead of spaces), change the README title to the project's name, and remove the README section "Create a project from this template".
 5. Run `pnpm install`, then copy .env.example to .env. Never commit .env.
 6. Run `pnpm lint` and `pnpm typecheck`.
 7. Run `pnpm dev` in the background and check that http://localhost:5173/api/health returns status "ok" (retry for up to 30 seconds while the API starts), then stop it. If a port is busy, tell me instead of stopping the other process.
