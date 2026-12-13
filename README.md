@@ -12,6 +12,43 @@ scripts/
   dev.mjs   runs a script in the apps together with prefixed logs (pnpm dev / pnpm start)
 ```
 
+## Create a project from this template
+
+This repo is a template: start each project with its own git history instead of working in a clone of it, which would keep this repo's commits and `origin`.
+
+```bash
+git clone --depth 1 https://github.com/GiuProgramert/nestjs-react-starter.git my-app
+cd my-app
+rm -rf .git            # drop the template's history and remote
+git init -b main
+```
+
+Then set `name` in the root `package.json`, commit, and connect your own empty repo:
+
+```bash
+git add -A && git commit -m "Initial commit"
+git remote add origin <your-repo-url>
+git push -u origin main
+```
+
+### With an AI agent
+
+Copy this prompt into your coding agent (Claude Code, Cursor, etc.), replacing `my-app` with your project's name:
+
+```text
+Create a new project called "my-app" from the template https://github.com/GiuProgramert/nestjs-react-starter.git. It must be an independent git repo, not a clone linked to the template:
+
+1. Check that git, Node.js (^20.19.0 or >=22.12.0) and pnpm are installed. If any is missing, tell me before installing anything.
+2. If a "my-app" folder already exists in the current directory, stop and tell me. Otherwise run `git clone --depth 1 <template URL> my-app` and enter the folder.
+3. Delete the .git folder inside my-app (only that one) and run `git init -b main`, so the project doesn't keep the template's history or remote.
+4. Read README.md and CLAUDE.md. Set "name" in the root package.json to "my-app", change the README title to the project's name, and remove the README section "Create a project from this template".
+5. Run `pnpm install`, then copy .env.example to .env. Never commit .env.
+6. Run `pnpm lint` and `pnpm typecheck`.
+7. Run `pnpm dev` in the background and check that http://localhost:5173/api/health returns status "ok" (retry for up to 30 seconds while the API starts), then stop it. If a port is busy, tell me instead of stopping the other process.
+8. Check that .env is not staged, then commit everything as "Initial commit". Don't create a remote repo or push: ask me for my repo's URL first.
+9. Give me a short summary: what works, what failed, and how to start the app. Remind me to set DATABASE_URL in .env before using the database.
+```
+
 ## Getting started
 
 ```bash
@@ -23,21 +60,6 @@ pnpm dev               # runs node scripts/dev.mjs → API + web with hot reload
 Open http://localhost:5173. The page calls `/api/health`, which Vite proxies to the NestJS API.
 
 `Ctrl+C` stops both apps. If either app crashes, the other one is stopped too.
-
-## Set up with an AI agent
-
-Copy this prompt into your coding agent (Claude Code, Cursor, etc.) to clone the project and get it running:
-
-```text
-Clone https://github.com/GiuProgramert/nestjs-react-starter.git into a new folder inside the current directory and set it up:
-
-1. Check that Node.js (^20.19.0 or >=22.12.0) and pnpm are installed. If either is missing, tell me before installing anything.
-2. Clone the repo, enter its folder, and read README.md and CLAUDE.md.
-3. Run `pnpm install`, then copy .env.example to .env. Never commit .env.
-4. Run `pnpm lint` and `pnpm typecheck`.
-5. Run `pnpm dev` in the background and check that http://localhost:5173/api/health returns status "ok" (retry for up to 30 seconds while the API starts). If a port is busy, tell me instead of stopping the other process.
-6. Give me a short summary: what works, what failed, and the URL to open. Remind me to set DATABASE_URL in .env before using the database.
-```
 
 ## Shared code
 
