@@ -58,23 +58,9 @@ How it's resolved:
 
 ## Routing (web)
 
-The web app uses [TanStack Router](https://tanstack.com/router) with file-based routing: each file in `apps/web/src/routes` is a route. The Vite plugin (`vite.config.ts`) watches that folder and regenerates `apps/web/src/routeTree.gen.ts`, which `main.tsx` passes to the router.
+The web app uses [TanStack Router](https://tanstack.com/router) with [file-based routing](https://tanstack.com/router/latest/docs/routing/file-based-routing): each file in `apps/web/src/routes` is a route, and `__root.tsx` is the layout around every page.
 
-| File in `src/routes`      | URL                                         |
-| ------------------------- | ------------------------------------------- |
-| `__root.tsx`              | layout around every page (`<Outlet />`), plus the 404 page |
-| `index.tsx`               | `/`                                         |
-| `about.tsx`               | `/about`                                    |
-| `users/index.tsx`         | `/users`                                    |
-| `users/$userId.tsx`       | `/users/:userId` (`Route.useParams()`)      |
-| `users/route.tsx`         | layout for every `/users/*` route           |
-| `_auth.tsx`, `_auth/*.tsx`| layout without a URL segment (`_` prefix)   |
-| `(group)/…`               | folder that groups files without changing the URL |
-| `-components/…`           | ignored: files that aren't routes (`-` prefix) |
-
-Each route file exports `Route` from `createFileRoute('<path>')`; the plugin fills in the path when you create an empty file while `pnpm dev` runs. Links and params are type-checked: `<Link to="/abot">` fails `pnpm typecheck`. Route components are split into their own chunks and loaded when visited.
-
-`routeTree.gen.ts` is committed, because `pnpm typecheck` and `pnpm lint` need it and don't run Vite. Don't edit it: `pnpm dev` and `pnpm build` regenerate it (the web `build` runs `vite build` before `tsc` for that reason), so commit it along with route changes.
+`apps/web/src/routeTree.gen.ts` is generated from that folder by `pnpm dev` and `pnpm build`. Don't edit it, but commit it along with route changes: `pnpm typecheck` and `pnpm lint` need it and don't run Vite.
 
 ## Styles (web)
 
@@ -91,45 +77,18 @@ The API uses [Drizzle ORM](https://orm.drizzle.team) with PostgreSQL, through [`
 | `src/db/schema.ts`  | The tables and their row types (empty for now)               |
 | `src/app.module.ts` | Registers the connection with `DrizzleModule.forRoot()`      |
 | `drizzle.config.ts` | drizzle-kit configuration (migrations, studio)               |
-| `drizzle/`          | Generated SQL migrations (created by the first one): commit them |
+| `drizzle/`          | Generated SQL migrations: commit them                        |
 
-The schema starts empty. To add the first table:
+Create the PostgreSQL database yourself and set `DATABASE_URL` in `.env`. After every change to `schema.ts`, run `pnpm db:generate` to write the SQL migration, then `pnpm db:migrate` to apply it. The API doesn't apply migrations when it starts.
 
-1. Create the PostgreSQL database and set `DATABASE_URL` in `.env`.
+Each feature that uses the database has a repository (`src/<feature>/<feature>.repository.ts`) with its queries: controller → service → repository. Only repositories inject the database; no module import is needed:
 
-2. Export the table from `src/db/schema.ts`, replacing `export {}`:
-
-   ```ts
-   import { integer, pgTable, text } from 'drizzle-orm/pg-core';
-
-   export const posts = pgTable('posts', {
-     id: integer().primaryKey().generatedAlwaysAsIdentity(),
-     title: text().notNull(),
-   });
-
-   export type Post = typeof posts.$inferSelect;
-   export type NewPost = typeof posts.$inferInsert;
-   ```
-
-3. Run `pnpm db:generate` to write the SQL migration, then `pnpm db:migrate` to apply it. Repeat both after every schema change. The API doesn't apply migrations when it starts.
-
-4. Inject the database in any provider; no module import is needed:
-
-   ```ts
-   import { Injectable } from '@nestjs/common';
-   import { InjectDrizzle } from '@nestjs/drizzle';
-   import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-   import { posts, type Post } from './db/schema';
-
-   @Injectable()
-   export class PostsService {
-     constructor(@InjectDrizzle() private readonly db: NodePgDatabase) {}
-
-     findAll(): Promise<Post[]> {
-       return this.db.select().from(posts);
-     }
-   }
-   ```
+```ts
+@Injectable()
+export class PostsRepository {
+  constructor(@InjectDrizzle() private readonly db: NodePgDatabase) {}
+}
+```
 
 ## Scripts (root)
 
