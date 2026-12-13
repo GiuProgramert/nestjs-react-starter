@@ -24,6 +24,21 @@ Open http://localhost:5173. The page calls `/api/health`, which Vite proxies to 
 
 `Ctrl+C` stops both apps. If either app crashes, the other one is stopped too.
 
+## Set up with an AI agent
+
+Copy this prompt into your coding agent (Claude Code, Cursor, etc.) to clone the project and get it running:
+
+```text
+Clone https://github.com/GiuProgramert/nestjs-react-starter.git into a new folder inside the current directory and set it up:
+
+1. Check that Node.js (^20.19.0 or >=22.12.0) and pnpm are installed. If either is missing, tell me before installing anything.
+2. Clone the repo, enter its folder, and read README.md and CLAUDE.md.
+3. Run `pnpm install`, then copy .env.example to .env. Never commit .env.
+4. Run `pnpm lint` and `pnpm typecheck`.
+5. Run `pnpm dev` in the background and check that http://localhost:5173/api/health returns status "ok" (retry for up to 30 seconds while the API starts). If a port is busy, tell me instead of stopping the other process.
+6. Give me a short summary: what works, what failed, and the URL to open. Remind me to set DATABASE_URL in .env before using the database.
+```
+
 ## Shared code
 
 Code used by both apps (API request and response types, constants, helpers) lives in `packages/shared/src`. Both apps depend on it as `"@repo/shared": "workspace:*"`:
