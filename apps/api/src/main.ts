@@ -13,6 +13,8 @@ const logger = new Logger('Bootstrap');
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   app.setGlobalPrefix(API_PREFIX);
+  // Lets DrizzleModule close its connections when the process is stopped.
+  app.enableShutdownHooks();
 
   if (process.env.NODE_ENV === 'production') {
     serveWeb(app);

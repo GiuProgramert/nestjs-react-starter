@@ -11,7 +11,10 @@
     "build": "pnpm -r build",
     "start": "node scripts/dev.mjs start",
     "typecheck": "pnpm -r typecheck",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "db:generate": "pnpm --filter api db:generate",
+    "db:migrate": "pnpm --filter api db:migrate",
+    "db:studio": "pnpm --filter api db:studio"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -6,13 +6,19 @@
     "dev": "nest start --watch --preserveWatchOutput",
     "build": "nest build",
     "start": "node dist/main.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
-    "@repo/shared": "workspace:*",
     "@nestjs/common": "^12.6.3",
     "@nestjs/core": "^12.6.3",
+    "@nestjs/drizzle": "^0.0.2",
     "@nestjs/platform-express": "^12.6.3",
+    "@repo/shared": "workspace:*",
+    "drizzle-orm": "1.0.0-rc.6",
+    "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2"
   },
@@ -21,6 +27,8 @@
     "@nestjs/schematics": "^12.0.17",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "1.0.0-rc.6",
     "typescript": "^6.0.3"
   }
 }

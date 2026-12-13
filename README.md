@@ -16,7 +16,7 @@ scripts/
 
 ```bash
 pnpm install
-cp .env.example .env   # optional: the defaults work without it
+cp .env.example .env   # then set DATABASE_URL (see "Database")
 pnpm dev               # runs node scripts/dev.mjs → API + web with hot reload
 ```
 
@@ -67,6 +67,55 @@ The web app uses [Tailwind CSS](https://tailwindcss.com) v4 through its Vite plu
 
 Its base styles (Preflight) reset browser defaults: headings, lists and links have no size, bullets or color until you add classes. `dark:` classes follow the OS setting.
 
+## Database (api)
+
+The API uses [Drizzle ORM](https://orm.drizzle.team) with PostgreSQL, through [`@nestjs/drizzle`](https://docs.nestjs.com/data/drizzle) and the `pg` driver. `drizzle-orm` and `drizzle-kit` are v1 release candidates, the version the Nest docs use: keep both on the same version.
+
+| File in `apps/api`  | Purpose                                                      |
+| ------------------- | ------------------------------------------------------------ |
+| `src/db/schema.ts`  | The tables and their row types (empty for now)               |
+| `src/app.module.ts` | Registers the connection with `DrizzleModule.forRoot()`      |
+| `drizzle.config.ts` | drizzle-kit configuration (migrations, studio)               |
+| `drizzle/`          | Generated SQL migrations (created by the first one): commit them |
+
+The schema starts empty. To add the first table:
+
+1. Create the PostgreSQL database and set `DATABASE_URL` in `.env`.
+
+2. Export the table from `src/db/schema.ts`, replacing `export {}`:
+
+   ```ts
+   import { integer, pgTable, text } from 'drizzle-orm/pg-core';
+
+   export const posts = pgTable('posts', {
+     id: integer().primaryKey().generatedAlwaysAsIdentity(),
+     title: text().notNull(),
+   });
+
+   export type Post = typeof posts.$inferSelect;
+   export type NewPost = typeof posts.$inferInsert;
+   ```
+
+3. Run `pnpm db:generate` to write the SQL migration, then `pnpm db:migrate` to apply it. Repeat both after every schema change. The API doesn't apply migrations when it starts.
+
+4. Inject the database in any provider; no module import is needed:
+
+   ```ts
+   import { Injectable } from '@nestjs/common';
+   import { InjectDrizzle } from '@nestjs/drizzle';
+   import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+   import { posts, type Post } from './db/schema';
+
+   @Injectable()
+   export class PostsService {
+     constructor(@InjectDrizzle() private readonly db: NodePgDatabase) {}
+
+     findAll(): Promise<Post[]> {
+       return this.db.select().from(posts);
+     }
+   }
+   ```
+
 ## Scripts (root)
 
 | Command          | Description                          |
@@ -76,6 +125,9 @@ Its base styles (Preflight) reset browser defaults: headings, lists and links ha
 | `pnpm start`     | Run the build in production mode: the API serves the web app and `/api` on http://localhost:3000 |
 | `pnpm typecheck` | Type-check shared and both apps      |
 | `pnpm lint`      | Lint the whole repo with ESLint (`eslint.config.js`) |
+| `pnpm db:generate` | Write a SQL migration from the changes in the schema |
+| `pnpm db:migrate` | Apply the pending migrations to the database |
+| `pnpm db:studio` | Browse the database with Drizzle Studio |
 
 Linting is configured once at the root, in `eslint.config.js`: typescript-eslint's type-aware recommended rules for all TypeScript (each file checked with the tsconfig that includes it), plus React Hooks and React Refresh rules in `apps/web/src`. Lint one folder with `pnpm lint apps/api`.
 
@@ -88,6 +140,8 @@ Add a dependency: `pnpm --filter api add <pkg>`.
 
 `pnpm build`, then `pnpm start` (or `NODE_ENV=production node apps/api/dist/main.js`). With `NODE_ENV=production` the API also serves `apps/web/dist`: the web app and the API share one origin, so the relative `/api` URLs work without CORS. Page routes the API doesn't know return `index.html`, for client-side routing. The API finds the web build at `../../web/dist` relative to its own `dist`, so deploy both `dist` folders keeping the `apps/` layout, along with `packages/shared/dist` and the installed `node_modules`.
 
+Apply the migrations with `pnpm db:migrate` before starting a new version. It needs the dev dependencies and the `apps/api` sources, so run it from a full checkout with `DATABASE_URL` pointing to the production database.
+
 ## Environment variables
 
 Copy `.env.example` to `.env` at the repo root (git-ignored). Both apps read it: the API in `apps/api/src/load-env.ts`, Vite in `apps/web/vite.config.ts`. Variables already set in the shell take priority over the file.
@@ -96,6 +150,7 @@ Copy `.env.example` to `.env` at the repo root (git-ignored). Both apps read it:
 | ---------- | --- | ----------------------- |
 | `PORT`     | api | `3000`                  |
 | `NODE_ENV` | api | unset; `production` (set by `pnpm start`) makes the API serve the web build |
+| `DATABASE_URL` | api | none: PostgreSQL connection URL, required to use the database |
 | `API_URL`  | web | `http://localhost:3000` (Vite proxy target, dev and preview) |
 
 The web client only sees variables prefixed with `VITE_` (`import.meta.env.VITE_*`), also read from the root `.env`.
